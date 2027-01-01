@@ -1,0 +1,65 @@
+{
+  "sources/atlas.csv": {
+    "version": "20230630",
+    "relative_path": "metadata/Allen-CCF-2020/20230630/views/parcellation_to_parcellation_term_membership_acronym.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/Allen-CCF-2020/20230630/views/parcellation_to_parcellation_term_membership_acronym.csv",
+    "size": 22261,
+    "file_hash": "3e415e67f7089192bbce62bf9aac7bd1"
+  },
+  "sources/tax.csv": {
+    "version": "20231215",
+    "relative_path": "metadata/WMB-taxonomy/20231215/views/cluster_to_cluster_annotation_membership_pivoted.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/WMB-taxonomy/20231215/views/cluster_to_cluster_annotation_membership_pivoted.csv",
+    "size": 530641,
+    "file_hash": "06a0f8cd2b2181fed0fc6e3597af5c20"
+  },
+  "sources/Bccf.csv": {
+    "version": "20230830",
+    "relative_path": "metadata/Zhuang-ABCA-1-CCF/20230830/ccf_coordinates.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/Zhuang-ABCA-1-CCF/20230830/ccf_coordinates.csv",
+    "size": 220766326,
+    "file_hash": "ac72abb78ecd1a03edd2118ec011ea83"
+  },
+  "sources/Bmeta.csv": {
+    "version": "20241115",
+    "relative_path": "metadata/Zhuang-ABCA-1/20241115/cell_metadata.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/Zhuang-ABCA-1/20241115/cell_metadata.csv",
+    "size": 661035596,
+    "file_hash": "5f05c97b15c58bcc05421aff1e4b5bd4"
+  },
+  "sources/Bexp.h5ad": {
+    "version": "20230830",
+    "relative_path": "expression_matrices/Zhuang-ABCA-1/20230830/Zhuang-ABCA-1-raw.h5ad",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/Zhuang-ABCA-1/20230830/Zhuang-ABCA-1-raw.h5ad",
+    "size": 1193452436,
+    "file_hash": "aad71557caecfcf174f3c9884b2e2789"
+  },
+  "sources/Accf.csv": {
+    "version": "20231215",
+    "relative_path": "metadata/MERFISH-C57BL6J-638850-CCF/20231215/ccf_coordinates.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/MERFISH-C57BL6J-638850-CCF/20231215/ccf_coordinates.csv",
+    "size": 295901193,
+    "file_hash": "23628a884aa65616fa2f9d898c30e9ba"
+  },
+  "sources/Arec.csv": {
+    "version": "20231215",
+    "relative_path": "metadata/MERFISH-C57BL6J-638850-CCF/20231215/reconstructed_coordinates.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/MERFISH-C57BL6J-638850-CCF/20231215/reconstructed_coordinates.csv",
+    "size": 256489776,
+    "file_hash": "125ecd204740b1fbccb3fb361bb63a07"
+  },
+  "sources/Ameta.csv": {
+    "version": "20241115",
+    "relative_path": "metadata/MERFISH-C57BL6J-638850/20241115/cell_metadata.csv",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/metadata/MERFISH-C57BL6J-638850/20241115/cell_metadata.csv",
+    "size": 709894064,
+    "file_hash": "4df6b53fdcc505e2c8562da1e4b553c9"
+  },
+  "sources/Aexp.h5ad": {
+    "version": "20230830",
+    "relative_path": "expression_matrices/MERFISH-C57BL6J-638850/20230830/C57BL6J-638850-raw.h5ad",
+    "url": "https://allen-brain-cell-atlas.s3.us-west-2.amazonaws.com/expression_matrices/MERFISH-C57BL6J-638850/20230830/C57BL6J-638850-raw.h5ad",
+    "size": 7627589574,
+    "file_hash": "9484a3992a4b6d3a7c0281c72e1be522"
+  }
+}
