@@ -2,7 +2,7 @@
 
 ## Question and scope
 
-The contrast tests whether the published relative section positions provide predictive information beyond section order under a common global span. The original experiment called these variants `old_Equal` and `old_M3`. In this repository **M2 always means the matched-range ordinal control**. The protocol reuses the three-dimensional single-depth network developed in the earlier experiments. The change in this experiment was the selection of sections and the re-indexing of retained ranks. M3 has no separate low-frequency constraint.
+The contrast tests whether the published relative section positions provide predictive information beyond section order under a common global span. In this spacing protocol and in `reference/`, **M2 denotes `old_Equal`, the matched-range ordinal control, and M3 denotes `old_M3`**. In the [full benchmark](../benchmark/README.md), `M2` instead denotes the end-to-end One-hot model (`old_M2` is its two-stage counterpart); use `old_Equal` and `old_M3` to reproduce this spacing comparison. The protocol reuses the three-dimensional single-depth network developed in the earlier experiments. The change in this experiment was the selection of sections and the re-indexing of retained ranks. M3 has no separate low-frequency constraint.
 
 ## Sampling and pairing
 

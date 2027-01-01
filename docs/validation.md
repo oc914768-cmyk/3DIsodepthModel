@@ -1,6 +1,6 @@
 # Reproducibility record
 
-The goal is to reproduce the archived **interior-section M2 versus M3 comparison**. Training is independent of historical scores. The runner uses the archived split manifest to reject a wrong sample, then compares predictions with the archived scores after fitting. Numerical disagreement raises an error. Results are written before numerical comparison so differences can be inspected.
+The goal is to reproduce the archived **interior-section M2 versus M3 comparison** (`old_Equal` versus `old_M3` in the [full benchmark](../benchmark/README.md), not the end-to-end One-hot model named `M2` there). Training is independent of historical scores. The runner uses the archived split manifest to reject a wrong sample, then compares predictions with the archived scores after fitting. Numerical disagreement raises an error. Results are written before numerical comparison so differences can be inspected.
 
 ## Checks performed
 
