@@ -1,32 +1,63 @@
 # 3DIsodepthModel
 
-3D Isodepth: Theory, identifiability, applicability, and adaptive modeling of gene expression topography in three-dimensional spatial transcriptomics.
+本项目研究三维空间转录组中的 Isodepth（等深度坐标），关注其理论基础、可识别性、适用边界与自适应建模。
 
-**Does the spacing between tissue sections help predict gene expression?**
+This project studies the theory, identifiability, and applicability of 3D isodepth and its use in adaptive models of spatial gene expression.
 
-A paired comparison of physical Z and equally spaced section ranks under nonuniform sampling in mouse brain MERFISH data.
+[中文详解 / Chinese guide](docs/README.zh-CN.md) · [实验方法 / Methods](docs/methods.md) · [数据来源 / Data sources](data/README.md) · [逐折结果 / Fold scores](reference/folds.csv) · [复现核验 / Validation](docs/validation.md)
 
-[中文说明与结果](docs/README.zh-CN.md) · [Methods](docs/methods.md) · [Atlas sources and terms](data/README.md) · [Fold scores](reference/folds.csv) · [Reproducibility checks](docs/validation.md)
+## 研究问题 / Research question
 
-The experiment holds out one interior section at a time. Both models receive identical XY coordinates and use the same single-depth network, training cells, seeds and count model. **M3** uses the published section positions. **M2** uses the retained sections’ ranks, equally spaced across the same range. The per-cell total count over the 500-gene panel is supplied as an offset at prediction time.
+**已知切片顺序后，实际片间距还能提高基因表达预测的准确性吗？**
 
-## Main result
+**Does section spacing improve gene expression prediction beyond what section order alone provides?**
 
-Lower pooled Poisson deviance per molecule (D/N) is better. Gain is 100 × (1 − M3 / M2). Each row summarizes a separate dataset.
+我们从小鼠脑 MERFISH 数据中选取间距不均匀的切片，每次留出一张内部切片。两个模型使用相同的 XY 坐标、训练细胞、单轴网络、随机种子和计数模型，唯一区别是第三维坐标的编码方式。
 
-| Dataset | Retained cells | Test cells | M2 | M3 | Gain | M3 wins | Gain with bilateral XY coverage |
+We selected unevenly spaced sections from mouse brain MERFISH data and held out one interior section at a time. Both models share the same XY coordinates, training cells, single-depth network, seeds and count model. Only the third coordinate differs.
+
+| 模型 / Model | 第三维输入 | Third coordinate |
+|---|---|---|
+| **M2** | 将保留切片按顺序等距排列，总跨度与 M3 相同 | Equally spaced ranks over the same range as M3 |
+| **M3** | 使用数据发布方提供的 Z 坐标，保留片间距差异 | Published Z positions that preserve differences in spacing |
+
+预测时，两个模型都使用每个测试细胞在 500 个基因上的实测总计数作为偏置项。
+
+At prediction time, both models use the observed total count across the 500-gene panel for each test cell as an exposure offset.
+
+## 主要结果 / Main results
+
+**M3 在 11 个配对折中赢了 9 折，三个数据集的合并误差均下降。** M2 在 DG 6.8 mm 和 VISC A 8.0 mm 两折表现更好。
+
+**M3 won 9 of 11 paired folds and reduced pooled error in all three datasets.** M2 performed better at DG 6.8 mm and VISC A 8.0 mm.
+
+| 数据集<br>Dataset | 保留细胞<br>Retained | 测试细胞<br>Tested | M2<br>D/N | M3<br>D/N | 误差降幅<br>Gain | M3 胜折<br>Wins | 双侧覆盖子集降幅<br>Gain with bilateral XY coverage |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | DG | 6,217 | 5,820 | 2.4948 | **2.2692** | **9.05%** | 4/5 | 4.07% |
 | VISC A (D7) | 1,860 | 1,030 | 1.9494 | **1.7366** | **10.91%** | 2/3 | 11.76% |
 | VISC B (D8) | 2,342 | 1,437 | 2.2206 | **2.1587** | **2.79%** | 3/3 | 2.81% |
 
-M3 won 9 of 11 paired folds. M2 won at DG 6.8 mm and VISC A 8.0 mm. DG and VISC A share an animal. VISC B uses estimated Z positions. The 11 folds are dependent and cover **two animals**. These findings describe interpolation with this pipeline and these selected sections. They do not establish an advantage across all animals, architectures or sampling schemes.
+每组分别汇总各折的 Poisson 偏差 D 和实测分子数 N，D/N 越低越好。降幅为 100 × (1 − M3 / M2)。最后一列只统计在前后相邻训练片上都有良好 XY 覆盖的测试细胞。
 
-The gain depends on the test section. Removing DG 7.2 mm reduces the DG gain to 2.09%. Removing VISC A 7.8 mm reduces its gain to 1.76%. All three pooled gains stay positive after removing any one fold within the respective dataset. See [influence analysis](reference/influence.csv).
+Within each dataset, we divide total Poisson deviance D by the total observed molecule count N across folds. Lower D/N is better. Gain is 100 × (1 − M3 / M2). The last column includes only test cells with good XY coverage on both flanking training sections.
 
-## Reproduce
+### 结果如何解读 / Interpretation
 
-Use Linux x86-64, Python 3.12 and CPU PyTorch. All three input snapshots, the 22 fitted checkpoints and historical fold scores are included. No cloud account, compiler, GPU or external training archive is required.
+**单折影响。** 在各组中逐次去掉任意一折，剩余切片的合并降幅仍为正。去掉 DG 7.2 mm 后，降幅从 9.05% 降至 2.09%。去掉 VISC A 7.8 mm 后，降幅从 10.91% 降至 1.76%。[查看单折影响分析](reference/influence.csv)
+
+**Fold influence.** Pooled gains remained positive after removing any one fold per dataset. Omitting DG 7.2 mm reduced the gain from 9.05% to 2.09%. Omitting VISC A 7.8 mm reduced it from 10.91% to 1.76%. [View the influence analysis](reference/influence.csv)
+
+**适用范围。** 三组数据来自两只小鼠，DG 和 VISC A 来自同一只。VISC B 使用估计的 Z 坐标。各折共享训练细胞，不能视为独立样本。上述结果仅支持本模型在所选切片上的插值表现，推广到其他动物、模型或采样方式仍需验证。
+
+**Scope.** The three datasets cover two mice. DG and VISC A share one animal, and VISC B uses estimated Z positions. Folds share training cells and are statistically dependent. These findings apply to interpolation with this pipeline and section selection. Generalization to other animals, architectures or sampling schemes remains untested.
+
+<a name="reproduce"></a>
+
+## 快速复现 / Reproduce
+
+推荐使用 Linux x86-64、Python 3.12 和 CPU 版 PyTorch。仓库已包含三组输入数据、22 份模型权重和原始逐折评分，无需 GPU、编译器、云盘账号或额外实验存档。
+
+Use Linux x86-64, Python 3.12 and CPU PyTorch. The repository includes all three input datasets, 22 fitted checkpoints and the original fold scores. No GPU, compiler, cloud account or external training archive is required.
 
 ```bash
 git clone https://github.com/oc914768-cmyk/3DIsodepthModel.git
@@ -39,41 +70,49 @@ python run.py verify
 python run.py score --out runs/rescore
 ```
 
-`verify` checks the input and reference hashes, split identities and coverage denominators. `score` makes new predictions from the included weights and checks all 22 results against the archived scores. A successful full run ends with `Reference check passed for 22 model-fold pairs.`
+`verify` 检查文件校验值、留出细胞和覆盖子集的计数。`score` 加载仓库中的权重，重新预测并与原始评分逐项核对。全部通过后，终端会显示下方提示。
 
-### Train from scratch
+`verify` checks file hashes, held-out cell identities and coverage denominators. `score` generates predictions from the included checkpoints and compares them with the archived scores. A successful full run ends with the following message.
+
+```text
+Reference check passed for 22 model-fold pairs.
+```
+
+### 从头训练 / Train from scratch
 
 ```bash
-# One pair for an installation check
+# 先跑一折检查环境 / Test the installation on one paired fold
 python run.py train --case D7_slice_0 --out runs/example --export
 
-# All 11 paired folds. Reduce workers on smaller machines.
+# 重训全部 11 折，内存不足时调低并行数 / Train all 11 folds with fewer workers if memory is limited
 python run.py train --workers 4 --out runs/refit
 
-# Reload the new weights and calculate sensitivity tables
+# 重新评分、分析单折影响并运行测试 / Rescore, check fold influence and run tests
 python run.py score --weights runs/refit --out runs/refit-check
 python tools/audit.py --scores runs/refit/folds.csv --out runs/audit
 python -m unittest discover -s tests -v
 ```
 
-Use a fresh output directory each time. Each training run writes per-fold feature fits, training curves, network and Poisson coefficients, environment details, fold scores and pooled results. Add `--export` during training for cell-level depths, predicted counts, deviances and coverage masks. For the optional upstream reconstruction from the full public atlas, see [data preparation](data/README.md).
+每次运行请指定新的输出目录。训练会保存每折的特征拟合结果、训练曲线、网络权重、Poisson 回归系数、环境信息、逐折分数和合并结果。加入 `--export` 可导出逐细胞深度、预测计数、偏差和覆盖掩码。若需从公共图谱重新提取数据，请参阅[数据准备说明](data/README.md)。
 
-## Repository guide
+Use a fresh output directory for each run. Training saves per-fold feature fits, learning curves, network weights, Poisson coefficients, environment details, fold scores and pooled results. Add `--export` to save cell-level depths, predicted counts, deviances and coverage masks. See [data preparation](data/README.md) to rebuild the inputs from the public atlas.
 
-| Path | Contents |
-|---|---|
-| [data](data/) | Original regional panels before nonuniform selection, cell metadata, panel mask and atlas manifest |
-| [src/design.py](src/design.py) | Frozen sampling, fold definitions, encodings and bilateral XY mask |
-| [src/network.py](src/network.py) | Training-only GLM-PCA, single-depth encoder and decoder, restart selection |
-| [src/segments.py](src/segments.py) | Dynamic programming and piecewise Poisson regression |
-| [src/experiment.py](src/experiment.py) | Paired fitting, checkpoint export, inference and deviance |
-| [src/metrics.py](src/metrics.py) | Paired validation and pooling |
-| [reference](reference/) | Original scores, derived tables, reproducible refit checkpoints and loss curves |
-| [tools](tools/) | Atlas reconstruction, stratified sampling and influence analysis |
-| [tests](tests/) | Automated checks including all 22 checkpoint scores |
+## 仓库结构 / Repository guide
 
-This is a research reproduction of a GASTON-inspired model. The sampling design and matched control are the focus. Please cite the [original methods and datasets](docs/methods.md#references) when reporting results. The data have separate source licenses, including a noncommercial restriction on DG and VISC A. See [data terms](data/README.md).
+| 路径 / Path | 内容 | Contents |
+|---|---|---|
+| [data](data/) | 抽片前的区域数据、细胞信息、基因筛选表与图谱清单 | Regional inputs before section selection, cell metadata, panel mask and atlas manifest |
+| [src/design.py](src/design.py) | 切片筛选、留出划分、坐标编码和双侧覆盖判断 | Section selection, folds, coordinate encoding and bilateral XY coverage |
+| [src/network.py](src/network.py) | 训练集 GLM-PCA、单轴编码器与解码器、重启选优 | Training-only GLM-PCA, single-depth encoder and decoder, restart selection |
+| [src/segments.py](src/segments.py) | 动态规划分段与分段 Poisson 回归 | Dynamic programming and piecewise Poisson regression |
+| [src/experiment.py](src/experiment.py) | 配对训练、权重导出、推理与偏差计算 | Paired training, checkpoint export, inference and deviance |
+| [src/metrics.py](src/metrics.py) | 配对校验和跨折汇总 | Paired validation and pooling across folds |
+| [reference](reference/) | 原始评分、分析表、复跑权重和损失曲线 | Archived scores, derived tables, refitted checkpoints and loss curves |
+| [tools](tools/) | 图谱数据重建、分层抽样与单折影响分析 | Atlas reconstruction, stratified sampling and fold influence analysis |
+| [tests](tests/) | 自动化测试，覆盖全部 22 组模型评分 | Automated tests covering all 22 checkpoint scores |
 
-## License
+## 引用与许可 / Citation and license
 
-The [Apache License 2.0](LICENSE) covers the project code. The [atlas data terms](data/README.md) apply separately to the supplied data.
+本实验借鉴 GASTON 的单轴建模方法，重点考察采样设计与同尺度对照。报告结果时，请引用[原始方法与数据集](docs/methods.md#references)。项目代码采用 [Apache 2.0 许可](LICENSE)。数据遵循[各来源的许可条款](data/README.md)，其中 DG 和 VISC A 仅限非商业使用。
+
+This experiment adapts GASTON’s single-depth approach to study sampling and a matched-range control. Please cite the [original methods and datasets](docs/methods.md#references) when reporting results. The [Apache License 2.0](LICENSE) covers the code. The [source licenses](data/README.md) govern the data, including a noncommercial restriction on DG and VISC A.
