@@ -69,3 +69,17 @@ python -m benchmark train --sampling original --case D7_slice_1 --model old_Equa
 **已知重训差异。** 原采样 `D7_slice_1` 的 `old_Equal` 历史 D/N 为 1.614129，使用原始训练特征重训得到 1.601494，绝对差 0.012635。当前 CPU 上 Python 和 ATen 路径得到相同重训结果。第一轮记录的 MSE 与历史值已有微小差别，最终入选轮次从 1,000 变为 990。差异原因尚未隔离。保留历史权重和原分数，不按测试成绩挑选版本。
 
 **Known refit discrepancy.** For original `D7_slice_1` and `old_Equal`, the archived D/N was 1.614129. Refitting from the same training factors gave 1.601494, an absolute difference of 0.012635. Python and ATen agreed on the new fit on this CPU. A small MSE difference was already visible at the first epoch and the selected checkpoint shifted from epoch 1,000 to 990. The cause remains unresolved. We keep the archived weights and results without selecting versions by test performance.
+
+## 发布核验 / Release checks
+
+| 核验项 / Check | 结果 / Result |
+|---|---|
+| 从坐标和种子重建划分 / Reconstructed masks | 63/63 |
+| 原采样权重重新评分 / Original checkpoint replay | 622/622，最大绝对 D/N 差 / max absolute difference 6.012 × 10⁻⁶ 以内 / or less |
+| 非均匀采样按原脚本重训 / Uneven refit with archived protocol | 660/660，最大绝对 D/N 差 / max absolute difference 2.843 × 10⁻¹⁴ 以内 / or less |
+| 非均匀采样从发布权重重新评分 / Uneven checkpoint replay | 660/660，最大绝对 D/N 差 / max absolute difference 2.843 × 10⁻¹⁴ 以内 / or less |
+| 自动化测试 / Automated tests | 11/11 |
+
+`python -m benchmark verify` 会读取仓库根目录的 [SHA256SUMS](../SHA256SUMS)，核验输入和归档文件、重建划分并检查训练特征与权重目录。数值评分需另运行 `python -m benchmark replay --out runs/replay`。原采样的 622 条记录仅做了全量重新评分，另做单折重训检查。
+
+`python -m benchmark verify` reads [SHA256SUMS](../SHA256SUMS), validates inputs and artifacts, reconstructs masks and checks factor and checkpoint entries. Run `python -m benchmark replay --out runs/replay` separately for numerical scoring. The original design received a full checkpoint replay and a targeted refit check.

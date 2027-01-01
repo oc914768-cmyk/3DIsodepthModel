@@ -16,6 +16,10 @@ source .venv/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 
+# 核验全部数据、划分与权重目录 / Verify all inputs, splits and checkpoint entries
+python -m benchmark verify
+python -m unittest discover -s tests -v
+
 # 核对原表，重建汇总 / Check reference and rebuild tables
 python -m benchmark.report
 python -m benchmark.report --out runs/tables
@@ -23,7 +27,8 @@ python -m benchmark.report --out runs/tables
 # 非均匀采样，导出一折所有预测 / Export one uneven held-out section
 python -m benchmark replay --sampling uneven --case D7_slice_0 --export --out runs/example
 
-# 原采样，从权重重算 / Replay original sampling
+# 两种采样分别从权重重算 / Replay both sampling designs separately
+python -m benchmark replay --sampling uneven --workers 2 --out runs/uneven
 python -m benchmark replay --sampling original --workers 2 --out runs/original
 
 # 从原始计数训练 S1，再加载本次输出复核 / Train S1 and check that run

@@ -323,11 +323,10 @@ def weighted(pairs):
     return sum(v * n for v, n in q) / sum(n for v, n in q) if q else np.nan
 
 
-def geometry(a, d, parts, ed, between):
+def geometry(a, d, tr, te, ed, between):
     R, inside = ref(a.name)
     L = a.layer
     labels = np.full(len(d), -1, int)
-    model_score = np.zeros(500)
     rho = []
     within = []
     qcod = []
@@ -335,51 +334,45 @@ def geometry(a, d, parts, ed, between):
     valid = 0
     ni = 0
     nl = 0
-    for tr, te, head, alt in parts:
-        t = d[tr]
-        cut = cuts3(t)
-        ids = np.union1d(tr, te)
-        labels[ids] = np.searchsorted(cut, d[ids])
-
-        if len(parts) == 1:
-            graph = ed
-        else:
-            graph = edges(a.x, te)
-        sc.append((scs(labels, te, graph), len(te)))
-        valid += int(np.isfinite(sc[-1][0])) * len(te)
-        # Fix the direction for the within-layer score and QCOD using training anatomy only.
-        j = tr[np.isfinite(R[tr])]
-        sign = -1 if cor(d[j], R[j]) < 0 else 1
-        i = te[np.isfinite(R[te])]
-        nl += len(i)
-        if len(i) > 2:
-            rho.append((abs(cor(d[i], R[i])), len(i)))
-        width = np.ptp(d[te])
-        for l in np.unique(L[te]):
-            u = te[L[te] == l]
-            if len(u) >= 5 and width > 0:
-                q1, q3 = np.quantile(
-                    (d[u] - d[u].mean()) * (sign / width) + 1, [0.25, 0.75]
-                )
-                qcod.append(((q3 - q1) / (q3 + q1), len(u)))
-            for zz in np.unique(a.x[u, 2]):
-                v = u[(a.x[u, 2] == zz) & inside[u]]
-                if len(v) >= 10:
-                    score = cor(d[v] * sign, R[v])
-                    within.append((score, len(v)))
-                    if np.isfinite(score):
-                        ni += len(v)
+    t = d[tr]
+    cut = cuts3(t)
+    ids = np.union1d(tr, te)
+    labels[ids] = np.searchsorted(cut, d[ids])
+    sc.append((scs(labels, te, ed), len(te)))
+    valid += int(np.isfinite(sc[-1][0])) * len(te)
+    # Fix the direction for the within-layer score and QCOD using training anatomy only.
+    j = tr[np.isfinite(R[tr])]
+    sign = -1 if cor(d[j], R[j]) < 0 else 1
+    i = te[np.isfinite(R[te])]
+    nl += len(i)
+    if len(i) > 2:
+        rho.append((abs(cor(d[i], R[i])), len(i)))
+    width = np.ptp(d[te])
+    for l in np.unique(L[te]):
+        u = te[L[te] == l]
+        if len(u) >= 5 and width > 0:
+            q1, q3 = np.quantile(
+                (d[u] - d[u].mean()) * (sign / width) + 1, [0.25, 0.75]
+            )
+            qcod.append(((q3 - q1) / (q3 + q1), len(u)))
+        for zz in np.unique(a.x[u, 2]):
+            v = u[(a.x[u, 2] == zz) & inside[u]]
+            if len(v) >= 10:
+                score = cor(d[v] * sign, R[v])
+                within.append((score, len(v)))
+                if np.isfinite(score):
+                    ni += len(v)
     return dict(
         scs=weighted(sc),
-        cross=cross(labels, between) if len(parts) == 1 else np.nan,
+        cross=cross(labels, between),
         qcod=weighted(qcod),
         depth=weighted(rho),
         inner=weighted(within),
         scs_cells=valid,
         ref_cells=nl,
         inner_cells=ni,
-        between_edges=between.shape[1] if len(parts) == 1 else 0,
-    ), model_score
+        between_edges=between.shape[1],
+    )
 
 
 def support(x, te, ks):
@@ -415,7 +408,7 @@ class Diagnostics:
         _, y, _ = f.data
         d = np.full(len(y), np.nan)
         d[ix] = depth
-        rec, _ = geometry(self.a, d, [(f.tr, f.te, None, None)], self.ed, self.between)
+        rec = geometry(self.a, d, f.tr, f.te, self.ed, self.between)
         rec.update(
             boundary_eval(
                 np.searchsorted(cuts3(d[f.tr]), depth), self.it, self.xyz, self.labels

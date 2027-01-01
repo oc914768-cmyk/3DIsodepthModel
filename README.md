@@ -45,6 +45,18 @@ Lower Poisson D/N is better. Bold denotes the lowest value among all eligible mo
 
 Run `python -m benchmark.report` to verify the historical tables or `python -m benchmark.report --out runs/tables` to regenerate them.
 
+### 完整模型快速复现 / Reproduce all models
+
+按[环境说明](benchmark/README.md)安装依赖后，在仓库根目录运行。默认重算两套采样的全部记录。下文的 `run.py` 只用于间距专项实验。
+
+After [installing the dependencies](benchmark/README.md), run these commands at the repository root. Replay covers both sampling designs. The older `run.py` entry point below is specific to the matched spacing comparison.
+
+```bash
+python -m benchmark verify
+python -m benchmark replay --workers 2 --out runs/full-replay
+python -m benchmark train --sampling uneven --case D7_slice_0 --model S1 --out runs/example-s1
+```
+
 ## 间距专项实验 / Matched spacing experiment
 
 以下章节和 `reference/` 中的 M2 均指 `old_Equal`。完整表的 `M2` 表示端到端 One-hot。
@@ -146,6 +158,7 @@ Use a fresh output directory for each run. Training saves per-fold feature fits,
 
 | 路径 / Path | 内容 | Contents |
 |---|---|---|
+| [benchmark](benchmark/) | M0、M2、M3、S1 的完整实验、参数与结果 | Full M0, M2, M3 and S1 experiments, parameters and scores |
 | [data](data/) | 抽片前的区域数据、细胞信息、基因筛选表与图谱清单 | Regional inputs before section selection, cell metadata, panel mask and atlas manifest |
 | [src/design.py](src/design.py) | 切片筛选、留出划分、坐标编码和双侧覆盖判断 | Section selection, folds, coordinate encoding and bilateral XY coverage |
 | [src/network.py](src/network.py) | 训练集 GLM-PCA、单轴编码器与解码器、重启选优 | Training-only GLM-PCA, single-depth encoder and decoder, restart selection |
@@ -154,7 +167,7 @@ Use a fresh output directory for each run. Training saves per-fold feature fits,
 | [src/metrics.py](src/metrics.py) | 配对校验和跨折汇总 | Paired validation and pooling across folds |
 | [reference](reference/) | 原始评分、分析表、复跑权重和损失曲线 | Archived scores, derived tables, refitted checkpoints and loss curves |
 | [tools](tools/) | 图谱数据重建、分层抽样与单折影响分析 | Atlas reconstruction, stratified sampling and fold influence analysis |
-| [tests](tests/) | 自动化测试，覆盖全部 22 组模型评分 | Automated tests covering all 22 checkpoint scores |
+| [tests](tests/) | 自动化测试，覆盖旧版间距对照和扩展实验 | Tests for the matched pair and expanded benchmark |
 
 ## 引用与许可 / Citation and license
 
