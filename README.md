@@ -6,7 +6,52 @@ This project studies the theory, identifiability, and applicability of 3D isodep
 
 [中文详解 / Chinese guide](docs/README.zh-CN.md) · [实验方法 / Methods](docs/methods.md) · [数据来源 / Data sources](data/README.md) · [逐折结果 / Fold scores](reference/folds.csv) · [复现核验 / Validation](docs/validation.md)
 
-## 研究问题 / Research question
+## 完整实验 / Full benchmark
+
+[划分与物理位置 / Designs](benchmark/design.csv) · [逐种子记录 / Seed records](benchmark/results/seeds.csv) · [逐折 / Folds](benchmark/results/folds.csv) · [汇总 / Summary](benchmark/results/summary.csv) · [配对比较 / Comparisons](benchmark/results/comparisons.csv)
+
+两种采样共 63 个划分，覆盖整片留出、片内随机留出约 20%、XY 分块和全量拟合。原采样 622 条、非均匀采样 660 条模型与种子记录。全量拟合仅用于诊断。原采样的 DG 无 XY 分块。
+
+Two sampling designs cover 63 splits with 622 original and 660 uneven model and seed records. Tasks include section interpolation, within-section 20% holdout, XY blocks and a diagnostic in-sample fit. Original DG has no XY task.
+
+| 模型 / Model | 分阶段 / Two-stage | 端到端 / End-to-end | 输入 / Input |
+|---|---|---|---|
+| M0 | `old_M0` | — | 仅 XY / XY only |
+| M2 One-hot | `old_M2` | `M2` | 匿名切片身份 / Section identity |
+| M2 Shuffle | `old_Shuffle` | `Shuffle` | 一致地重排身份列 / Permuted identity columns |
+| M2 Ordinal | `old_Ordinal` | `Ordinal` | 连续序号 / Ranks 1…K |
+| M2 Equal | `old_Equal` | — | 同跨度等距序号 / Matched-range ranks |
+| M2 ZPerm | `old_ZPerm` | `ZPerm` | 置换 Z，仅已见片 / Permuted Z, seen sections only |
+| M3 | `old_M3` | — | 发布方 Z / Published Z |
+| S1 | — | `S1` | 发布方间距与低频约束 / Published spacing with a low-frequency constraint |
+
+### 非均匀采样整片留出 / Uneven sampling, held-out sections
+
+Poisson D/N 越低越好。粗体标出各数据集全部适用模型中的最低误差。各模型均使用实测面板总计数。
+
+Lower Poisson D/N is better. Bold denotes the lowest value among all eligible models. The measured panel total is available at inference.
+
+| 数据集 / Dataset | M0 | M2 One-hot 端到端 / E2E | M2 Equal | M3 | S1 | S1 相对 M3 降幅 / S1 gain over M3 |
+|---|---:|---:|---:|---:|---:|---:|
+| DG | **1.7580** | 2.1060 | 2.4948 | 2.2692 | 1.7758 | +21.74% |
+| VISC A | **1.6297** | 1.7024 | 1.9494 | 1.7366 | 1.6407 | +5.52% |
+| VISC B | 2.1946 | 2.4490 | 2.2206 | **2.1587** | 2.1752 | −0.76% |
+
+**M3 对 M2 Equal 赢 9/11 折，S1 对 M3 赢 6/11 折。** 前一项控制第三维以外的因素。后一项同时改变训练目标、网络和 Z 约束，不能单独估计低频项的贡献。
+
+**M3 wins 9/11 against M2 Equal. S1 wins 6/11 against M3.** The first comparison isolates third-coordinate encoding. The second also changes the objective and architecture, so it cannot identify the effect of the low-frequency term alone.
+
+运行 `python -m benchmark.report` 核验历史表，或运行 `python -m benchmark.report --out runs/tables` 重新汇总。
+
+Run `python -m benchmark.report` to verify the historical tables or `python -m benchmark.report --out runs/tables` to regenerate them.
+
+## 间距专项实验 / Matched spacing experiment
+
+以下章节和 `reference/` 中的 M2 均指 `old_Equal`。完整表的 `M2` 表示端到端 One-hot。
+
+In the following comparison and `reference/`, M2 denotes `old_Equal`. In the full tables, `M2` denotes count One-hot.
+
+### 研究问题 / Research question
 
 **已知切片顺序后，实际片间距还能提高基因表达预测的准确性吗？**
 
@@ -25,7 +70,7 @@ We selected unevenly spaced sections from mouse brain MERFISH data and held out 
 
 At prediction time, both models use the observed total count across the 500-gene panel for each test cell as an exposure offset.
 
-## 主要结果 / Main results
+### 间距对照结果 / Spacing results
 
 **M3 在 11 个配对折中赢了 9 折，三个数据集的合并误差均下降。** M2 在 DG 6.8 mm 和 VISC A 8.0 mm 两折表现更好。
 
@@ -53,11 +98,11 @@ Within each dataset, we divide total Poisson deviance D by the total observed mo
 
 <a name="reproduce"></a>
 
-## 快速复现 / Reproduce
+### 复现间距实验 / Reproduce the spacing comparison
 
-推荐使用 Linux x86-64、Python 3.12 和 CPU 版 PyTorch。仓库已包含三组输入数据、22 份模型权重和原始逐折评分，无需 GPU、编译器、云盘账号或额外实验存档。
+推荐使用 Linux x86-64、Python 3.12 和 CPU 版 PyTorch。间距专项实验使用三组输入数据、22 份模型权重和原始逐折评分，无需 GPU、编译器、云盘账号或额外实验存档。
 
-Use Linux x86-64, Python 3.12 and CPU PyTorch. The repository includes all three input datasets, 22 fitted checkpoints and the original fold scores. No GPU, compiler, cloud account or external training archive is required.
+Use Linux x86-64, Python 3.12 and CPU PyTorch. The spacing comparison uses three input datasets, 22 checkpoints and the original fold scores. No GPU, compiler, cloud account or external training archive is required.
 
 ```bash
 git clone https://github.com/oc914768-cmyk/3DIsodepthModel.git
