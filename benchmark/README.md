@@ -1,5 +1,7 @@
 # 3D Isodepth · M0 / M2 / M3 / S1
 
+[结果解读 / Findings](RESULTS.md) · [指标与复现差异 / Metrics and refit differences](METRICS.md)
+
 [项目首页 / Home](../README.md) · [数据与许可 / Data](../data/README.md) · [原始记录 / Seed records](results/seeds.csv) · [逐折 / Folds](results/folds.csv) · [汇总 / Summary](results/summary.csv) · [配对比较 / Paired comparisons](results/comparisons.csv)
 
 ## 1. 运行 / Reproduction

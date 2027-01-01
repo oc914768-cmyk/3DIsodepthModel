@@ -8,7 +8,7 @@ This project studies the theory, identifiability, and applicability of 3D isodep
 
 ## 完整实验 / Full benchmark
 
-[完整训练与复现 / Training and reproduction](benchmark/README.md) · [划分与物理位置 / Designs](benchmark/design.csv) · [逐种子记录 / Seed records](benchmark/results/seeds.csv) · [逐折 / Folds](benchmark/results/folds.csv) · [汇总 / Summary](benchmark/results/summary.csv) · [配对比较 / Comparisons](benchmark/results/comparisons.csv)
+[结果解读 / Findings](benchmark/RESULTS.md) · [指标与复现差异 / Metrics and refit differences](benchmark/METRICS.md) · [完整训练与复现 / Training and reproduction](benchmark/README.md) · [划分与物理位置 / Designs](benchmark/design.csv) · [逐种子记录 / Seed records](benchmark/results/seeds.csv) · [逐折 / Folds](benchmark/results/folds.csv) · [汇总 / Summary](benchmark/results/summary.csv) · [配对比较 / Comparisons](benchmark/results/comparisons.csv)
 
 两种采样共 63 个划分，覆盖整片留出、片内随机留出约 20%、XY 分块和全量拟合。原采样 622 条、非均匀采样 660 条模型与种子记录。全量拟合仅用于诊断。原采样的 DG 无 XY 分块。
 
